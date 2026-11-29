@@ -1,0 +1,419 @@
+# yaml-language-server: $schema=../schema/teml-alpha-003.schema.json
+#
+# Online store returns: a customer returns part of an order, the carrier takes it back,
+# the warehouse inspects it, and the payment provider refunds it. Ordering is already
+# built (existing slices); returns are new. It shows two external systems that call our
+# API, automations working from to-do views, a command with two possible events, list
+# and enum types, and specs that refuse a command.
+
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Store returns
+  description: Customers return delivered orders and get their money back.
+
+types:
+  - ReturnLine:
+      sku: s
+      quantity: int
+  - ReturnReason:
+      enum: [Damaged, WrongItem, NoLongerNeeded, Other]
+  - InspectedLine:
+      sku: s
+      quantity: int
+      condition: Condition
+  - Condition:
+      enum: [Resellable, Damaged, Missing]
+
+actors:
+  - Customer:
+      description: Buys from the store and sometimes sends things back.
+  - WarehouseClerk:
+      description: Receives parcels and inspects what is inside.
+  - SupportAgent:
+      description: Decides the returns that inspection could not.
+
+screens:
+  - Checkout:
+      actor: Customer
+  - OrderHistory:
+      actor: Customer
+      description: The customer's orders, with a Return button on each delivered one.
+  - ReturnForm:
+      actor: Customer
+  - ReturnStatusPage:
+      actor: Customer
+      description: Where a return is, with its label to print.
+  - ReceivingDock:
+      actor: WarehouseClerk
+  - InspectionStation:
+      actor: WarehouseClerk
+  - ReviewQueue:
+      actor: SupportAgent
+
+systems:
+  - Carrier:
+      description: The parcel carrier. Calls POST /webhooks/carrier when it delivers a parcel or issues a return label.
+  - PaymentProvider:
+      description: Card payments. Calls POST /webhooks/refunds when a refund settles.
+
+automations:
+  - LabelRequester:
+      description: Asks the carrier for a return label for each new return.
+  - RefundIssuer:
+      description: Asks the payment provider to refund each approved return.
+
+aggs:
+  - OrderAgg:
+      orderId: g
+      customerId: g
+      total: dec
+      paymentReference: s
+      deliveredOn: date?
+  - ReturnAgg:
+      returnId: g
+      orderId: g
+      lines: ReturnLine[]
+      state: s
+
+views:
+  - CustomerOrders:
+      orderId: g
+      customerId: g
+      total: dec
+      deliveredOn: date?
+  - ReturnsAwaitingLabel:
+      returnId: g
+      orderId: g
+  - ReturnStatus:
+      returnId: g
+      orderId: g
+      status: s
+      labelUrl: s?
+      refundAmount: dec?
+  - IncomingReturns:
+      returnId: g
+      trackingNumber: s
+      lines: ReturnLine[]
+  - InspectionQueue:
+      returnId: g
+      lines: ReturnLine[]
+  - ReturnsToReview:
+      returnId: g
+      reason: ReturnReason
+      notes: s
+  - RefundsToIssue:
+      returnId: g
+      amount: dec
+      paymentReference: s
+
+slices:
+  # ---- Ordering: already built ----
+  - PlaceOrder:
+      existing: true
+      status: Completed
+      agg: OrderAgg
+      trigger: { screen: Checkout }
+      command:
+        PlaceOrder: { orderId: g, customerId: g, total: dec, paymentReference: s }
+      events:
+        - OrderPlaced: { orderId: g, customerId: g, total: dec, paymentReference: s }
+      views:
+        - CustomerOrders: [orderId, customerId, total]
+
+  - RecordDelivery:
+      existing: true
+      status: Completed
+      agg: OrderAgg
+      trigger: { system: Carrier }
+      command:
+        RecordDelivery: { orderId: g, deliveredOn: date }
+      events:
+        - OrderDelivered: { orderId: g, deliveredOn: date }
+      views:
+        - CustomerOrders: [orderId, deliveredOn]
+
+  - ShowOrderHistory:
+      existing: true
+      status: Planned
+      description: Add a Return button to each order delivered in the last 30 days.
+      view: CustomerOrders
+      readBy:
+        - screen: OrderHistory
+
+  # ---- Requesting a return ----
+  - RequestReturn:
+      status: Planned
+      userStory: >
+        As a customer, I want to send back items I don't want,
+        so that I get my money back without calling the store.
+      meta:
+        Story: RET-1
+        Points: 5
+      agg: ReturnAgg
+      trigger: { screen: ReturnForm }
+      command:
+        RequestReturn:
+          returnId: g
+          orderId: g
+          lines: ReturnLine[]
+          reason: ReturnReason
+          requestedOn: date
+      events:
+        - ReturnRequested:
+            returnId: g
+            orderId: g
+            lines: ReturnLine[]
+            reason: ReturnReason
+      views:
+        - ReturnsAwaitingLabel: [returnId, orderId]
+        - ReturnStatus: [returnId, orderId, status]
+      specs:
+        - name: accepts a return within 30 days of delivery
+          given:
+            - OrderDelivered: { orderId: o-1, deliveredOn: 2026-11-02 }
+          when:
+            RequestReturn: { returnId: r-1, orderId: o-1, lines: [{ sku: MUG-01, quantity: 1 }], reason: Damaged, requestedOn: 2026-11-20 }
+          then:
+            - ReturnRequested: { returnId: r-1, orderId: o-1, reason: Damaged }
+        - name: refuses a return after 30 days
+          given:
+            - OrderDelivered: { orderId: o-1, deliveredOn: 2026-09-01 }
+          when:
+            RequestReturn: { returnId: r-1, orderId: o-1, requestedOn: 2026-11-20 }
+          then:
+            - error: ReturnWindowClosed
+        - name: refuses an order that hasn't been delivered
+          given:
+            - OrderPlaced: { orderId: o-1 }
+          when:
+            RequestReturn: { returnId: r-1, orderId: o-1, requestedOn: 2026-11-20 }
+          then:
+            - error: OrderNotDelivered
+
+  # ---- Shipping it back ----
+  - LabelTodo:
+      status: Planned
+      view: ReturnsAwaitingLabel
+      readBy:
+        - automation: LabelRequester
+
+  - RequestLabel:
+      status: Planned
+      description: Calls the carrier's label API. The label comes back later, through the carrier's webhook.
+      agg: ReturnAgg
+      trigger: { automation: LabelRequester }
+      command:
+        RequestLabel: { returnId: g }
+      events:
+        - LabelRequested: { returnId: g }
+      views:
+        - ReturnsAwaitingLabel: [returnId]
+      specs:
+        - name: asks for a label for a new return
+          given:
+            - ReturnRequested: { returnId: r-1, orderId: o-1 }
+          then:
+            - RequestLabel: { returnId: r-1 }
+        - name: asks only once
+          given:
+            - ReturnRequested: { returnId: r-1, orderId: o-1 }
+            - LabelRequested: { returnId: r-1 }
+          then: []
+
+  - RecordLabel:
+      status: Planned
+      agg: ReturnAgg
+      trigger: { system: Carrier }
+      command:
+        RecordLabel: { returnId: g, trackingNumber: s, labelUrl: s }
+      events:
+        - LabelIssued: { returnId: g, trackingNumber: s, labelUrl: s }
+      views:
+        - ReturnStatus: [returnId, status, labelUrl]
+        - IncomingReturns: [returnId, trackingNumber]
+
+  - ShowReturnStatus:
+      status: Planned
+      view: ReturnStatus
+      readBy:
+        - screen: ReturnStatusPage
+      specs:
+        - name: shows the label once the carrier issues it
+          given:
+            - ReturnRequested: { returnId: r-1, orderId: o-1 }
+            - LabelIssued: { returnId: r-1, trackingNumber: TRK-9, labelUrl: https://carrier.example/labels/TRK-9.pdf }
+          then:
+            - ReturnStatus: { returnId: r-1, status: Ship it back, labelUrl: https://carrier.example/labels/TRK-9.pdf }
+
+  # ---- Receiving and inspecting ----
+  - ShowIncomingReturns:
+      status: Planned
+      view: IncomingReturns
+      readBy:
+        - screen: ReceivingDock
+
+  - ReceiveParcel:
+      status: Planned
+      agg: ReturnAgg
+      trigger: { screen: ReceivingDock }
+      command:
+        ReceiveParcel: { trackingNumber: s }
+      events:
+        - ParcelReceived: { returnId: g, trackingNumber: s }
+      views:
+        - IncomingReturns: [returnId]
+        - InspectionQueue: [returnId, lines]
+        - ReturnStatus: [returnId, status]
+      specs:
+        - name: matches a parcel to its return by tracking number
+          given:
+            - LabelIssued: { returnId: r-1, trackingNumber: TRK-9 }
+          when:
+            ReceiveParcel: { trackingNumber: TRK-9 }
+          then:
+            - ParcelReceived: { returnId: r-1, trackingNumber: TRK-9 }
+        - name: refuses a parcel it doesn't expect
+          when:
+            ReceiveParcel: { trackingNumber: TRK-0 }
+          then:
+            - error: UnknownParcel
+
+  - ShowInspectionQueue:
+      status: Planned
+      view: InspectionQueue
+      readBy:
+        - screen: InspectionStation
+
+  - InspectReturn:
+      status: Planned
+      description: Approves the refund when every line is resellable; otherwise flags the return for support.
+      agg: ReturnAgg
+      trigger: { screen: InspectionStation }
+      command:
+        InspectReturn:
+          returnId: g
+          lines: InspectedLine[]
+          notes: s?
+      events:
+        - ReturnApproved: { returnId: g, refundAmount: dec, paymentReference: s }
+        - ReturnFlagged: { returnId: g, reason: ReturnReason, notes: s }
+      views:
+        - InspectionQueue: [returnId]
+        - RefundsToIssue: [returnId, amount, paymentReference]
+        - ReturnsToReview: [returnId, reason, notes]
+        - ReturnStatus: [returnId, status, refundAmount]
+      specs:
+        - name: approves a return whose items are all resellable
+          given:
+            - OrderPlaced: { orderId: o-1, total: 24.00, paymentReference: pay-7 }
+            - ReturnRequested: { returnId: r-1, orderId: o-1, lines: [{ sku: MUG-01, quantity: 1 }] }
+            - ParcelReceived: { returnId: r-1 }
+          when:
+            InspectReturn: { returnId: r-1, lines: [{ sku: MUG-01, quantity: 1, condition: Resellable }] }
+          then:
+            - ReturnApproved: { returnId: r-1, refundAmount: 24.00, paymentReference: pay-7 }
+        - name: flags a return with a damaged item
+          given:
+            - ReturnRequested: { returnId: r-1, orderId: o-1, reason: NoLongerNeeded }
+            - ParcelReceived: { returnId: r-1 }
+          when:
+            InspectReturn: { returnId: r-1, lines: [{ sku: MUG-01, quantity: 1, condition: Damaged }], notes: Handle snapped off }
+          then:
+            - ReturnFlagged: { returnId: r-1, reason: NoLongerNeeded, notes: Handle snapped off }
+
+  # ---- Support review ----
+  - ShowReturnsToReview:
+      status: Planned
+      view: ReturnsToReview
+      readBy:
+        - screen: ReviewQueue
+
+  - ResolveReview:
+      status: Planned
+      agg: ReturnAgg
+      trigger: { screen: ReviewQueue }
+      command:
+        ResolveReview: { returnId: g, approve: bool, refundAmount: dec?, note: s }
+      events:
+        - RefundApprovedOnReview: { returnId: g, refundAmount: dec, paymentReference: s, note: s }
+        - ReturnRejected: { returnId: g, note: s }
+      views:
+        - ReturnsToReview: [returnId]
+        - RefundsToIssue: [returnId, amount, paymentReference]
+        - ReturnStatus: [returnId, status, refundAmount]
+      specs:
+        - name: refunds part of the price for a damaged item
+          given:
+            - ReturnFlagged: { returnId: r-1 }
+          when:
+            ResolveReview: { returnId: r-1, approve: true, refundAmount: 12.00, note: "Damaged in transit, half refund" }
+          then:
+            - RefundApprovedOnReview: { returnId: r-1, refundAmount: 12.00 }
+        - name: rejects a return
+          given:
+            - ReturnFlagged: { returnId: r-1 }
+          when:
+            ResolveReview: { returnId: r-1, approve: false, note: Damaged by the customer }
+          then:
+            - ReturnRejected: { returnId: r-1, note: Damaged by the customer }
+
+  # ---- Refunding ----
+  - RefundTodo:
+      status: Planned
+      view: RefundsToIssue
+      readBy:
+        - automation: RefundIssuer
+
+  - IssueRefund:
+      status: Planned
+      agg: ReturnAgg
+      trigger: { automation: RefundIssuer }
+      command:
+        IssueRefund: { returnId: g, amount: dec, paymentReference: s }
+      events:
+        - RefundRequested: { returnId: g, amount: dec }
+      views:
+        - RefundsToIssue: [returnId]
+      specs:
+        - name: refunds an approved return
+          given:
+            - ReturnApproved: { returnId: r-1, refundAmount: 24.00, paymentReference: pay-7 }
+          then:
+            - IssueRefund: { returnId: r-1, amount: 24.00, paymentReference: pay-7 }
+        - name: refunds a return approved on review
+          given:
+            - RefundApprovedOnReview: { returnId: r-1, refundAmount: 12.00, paymentReference: pay-7 }
+          then:
+            - IssueRefund: { returnId: r-1, amount: 12.00, paymentReference: pay-7 }
+
+  - RecordRefund:
+      status: Planned
+      agg: ReturnAgg
+      trigger: { system: PaymentProvider }
+      command:
+        RecordRefund: { returnId: g, providerReference: s }
+      events:
+        - RefundCompleted: { returnId: g, providerReference: s }
+      views:
+        - ReturnStatus: [returnId, status]
+
+  - ShowRefund:
+      status: Planned
+      description: The status page again, now showing the refund.
+      view: ReturnStatus
+      readBy:
+        - screen: ReturnStatusPage
+      specs:
+        - name: shows the amount refunded
+          given:
+            - ReturnApproved: { returnId: r-1, refundAmount: 24.00 }
+            - RefundCompleted: { returnId: r-1 }
+          then:
+            - ReturnStatus: { returnId: r-1, status: Refunded, refundAmount: 24.00 }
+
+  - OfferStoreCredit:
+      status: Declined
+      description: Store credit instead of a refund. Declined for now; few customers asked for it.
+      agg: ReturnAgg
+      events:
+        - StoreCreditIssued: { returnId: g, amount: dec }
