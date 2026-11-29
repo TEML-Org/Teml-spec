@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schema/teml-beta-001.schema.json
+#
+# Feature demo: a list of triggers (spec §12.5).
+# One command, OpenTicket, is issued from three places: the customer's help page, an
+# agent's console when a customer phones, and the email gateway when a customer writes
+# to support. It is still one command and one event, so it is one slice.
+
+apiVersion: teml.org/v-beta-001
+metadata:
+  name: Help desk
+  description: Customers open support tickets in three ways.
+
+actors:
+  - Customer:
+  - SupportAgent:
+
+screens:
+  - HelpPage:
+      actor: Customer
+  - AgentConsole:
+      actor: SupportAgent
+
+systems:
+  - EmailGateway:
+      description: Receives mail to support@ and calls POST /webhooks/email for each new message.
+
+aggs:
+  - TicketAgg:
+      ticketId: g
+      customerEmail: s
+      subject: s
+      channel: s
+
+views:
+  - OpenTickets:
+      ticketId: g
+      customerEmail: s
+      subject: s
+      channel: s
+
+slices:
+  - OpenTicket:
+      agg: TicketAgg
+      trigger:
+        - screen: HelpPage
+        - screen: AgentConsole
+          wireframe: https://example.com/wireframes/agent-new-ticket
+        - system: EmailGateway
+      command:
+        OpenTicket: { ticketId: g, customerEmail: s, subject: s, channel: s }
+      events:
+        - TicketOpened: { ticketId: g, customerEmail: s, subject: s, channel: s }
+      views: [OpenTickets]
+      specs:
+        - name: opens a ticket, whichever way it comes in
+          when:
+            OpenTicket: { ticketId: t-1, customerEmail: ada@example.com, subject: Can't sign in, channel: email }
+          then:
+            - TicketOpened: { ticketId: t-1, channel: email }
+
+  - ShowOpenTickets:
+      view: OpenTickets
+      readBy:
+        - screen: AgentConsole

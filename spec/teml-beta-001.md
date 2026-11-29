@@ -6,6 +6,7 @@
 **Website:** <https://teml.org>
 **Previous version:** [`teml.org/v-alpha-003`](teml-alpha-003.md). See [Changes from v-alpha-003](#changes-from-v-alpha-003) at the end.
 
+
 ---
 
 ## 1. Introduction
@@ -442,7 +443,7 @@ slices:
 | Key | Type | Description |
 |---|---|---|
 | `agg` | Aggregate name | The aggregate affected by the slice. |
-| `trigger` | Trigger | §12.5. What issues the command. |
+| `trigger` | Trigger, or a list of Triggers | §12.5. What issues the command. |
 | `command` | Command | §12.2. Optional; inferred from the slice name when omitted. |
 | `events` | list of Event | §12.3. **Required** in compliant documents. |
 | `views` | list of View update | §12.4. Views updated by the slice's events. |
@@ -546,6 +547,22 @@ A `screen` trigger **MAY** also give a `wireframe`: an image of the screen as it
 
 A `wireframe` **MUST NOT** be given with `automation` or `system`.
 
+When the same command is issued from more than one place, `trigger` is a **list** of triggers instead, each written as above. For example, patients book online and the front desk books for patients who phone:
+
+```yaml
+- BookAppointment:
+    trigger:
+      - screen: BookingPage
+        wireframe: wireframes/book-confirm.svg
+      - screen: FrontDeskConsole
+```
+
+- A list **MUST** have at least two triggers. A single trigger is written as a mapping, not as a list of one.
+- A list **MUST NOT** name the same screen or system twice.
+- An `automation` trigger **MUST** be the slice's only trigger, because the slice's specs then describe what that automation does (§13).
+
+A list does not mean the triggers act together: each one issues the command on its own.
+
 ### 12.6 View slices
 
 A view slice shows where a view is read: a screen that displays it, or an automation that works from it as a to-do list. The events that build the view are already recorded by the change slices that update it (§12.4), so a view slice does not repeat them.
@@ -627,7 +644,7 @@ What `then` holds depends on the slice:
 
 | Slice | `when` | `then` |
 |---|---|---|
-| Change slice, triggered by a screen, an external system, or unspecified | the command | the events produced, **or** a single `error: <Name>` |
+| Change slice, triggered by screens or external systems, or unspecified | the command | the events produced, **or** a single `error: <Name>` |
 | Change slice, triggered by an automation | omitted | the commands the automation issues (an empty list means it does nothing) |
 | View slice | omitted | exactly one instance of the slice's view, showing its state after the `given` events |
 
@@ -665,7 +682,7 @@ The conformance suite in [`conformance/`](../conformance/) has at least one docu
 - E6 A view update lists a property the view does not have.
 - E7 A spec instance names an unknown command, event or view, or a property it does not define; or its `when`/`then` does not fit the slice (§13).
 - E8 An `include` path is not allowed, or names a file that cannot be read or is listed twice; or a part contains `apiVersion`, `metadata` or `include` (§3.2).
-- E9 A value has the wrong shape, such as a section that isn't a list (§4), `existing` that isn't `true` or `false` (§12.1), a `meta` value that is a list or a mapping (§12.7), or a `wireframe` on a trigger or reader that isn't a screen (§12.5, §12.6).
+- E9 A value has the wrong shape, such as a section that isn't a list (§4), `existing` that isn't `true` or `false` (§12.1), a `meta` value that is a list or a mapping (§12.7), a `wireframe` on a trigger or reader that isn't a screen (§12.5, §12.6), or a list of triggers that has fewer than two, names one twice, or includes an `automation` (§12.5).
 - E10 A mapping has a key that this spec does not define and that is not an extension key; or a property map has a key that is not a valid property name (§3.1).
 
 **Warnings**
@@ -713,8 +730,10 @@ A **correction** fixes a typo, unclear wording, a broken link or an example that
 - [`Examples/user-compliant.teml.yaml`](../Examples/user-compliant.teml.yaml): the user example as a compliant document.
 - [`Examples/hotel.teml.yaml`](../Examples/hotel.teml.yaml): the classic Event Modeling hotel example, using actors, screens, view slices, automations, and an external payment provider that calls our API.
 - [`Examples/returns.teml.yaml`](../Examples/returns.teml.yaml): returns for an online store, added to a store whose ordering is already built. Two external systems call our API, automations work from to-do views, and one command has two possible events.
+- [`Examples/clinic.teml.yaml`](../Examples/clinic.teml.yaml): appointments at a clinic. Three actors with their own screens, a view read by two actors, a screen with a different wireframe in each slice, a command issued from two screens, an SMS gateway that calls our API, and scheduled automations.
 - [`Examples/hotel-split/`](../Examples/hotel-split/): the same model split across a root file and three parts (§3.2).
 - [`Examples/features/existing-slices.teml.yaml`](../Examples/features/existing-slices.teml.yaml): changes to a running system, with existing and new slices (§12.1).
+- [`Examples/features/several-triggers.teml.yaml`](../Examples/features/several-triggers.teml.yaml): one command issued from two screens and an external system (§12.5).
 - [`Examples/features/wireframes.teml.yaml`](../Examples/features/wireframes.teml.yaml): one screen with a different wireframe in each slice (§10.2, §12.5, §12.6).
 
 ## Appendix B. Open questions
@@ -773,7 +792,7 @@ The board is a timeline. **Anything that uses an element is drawn to its right**
 - In a view slice, the screens and automations that read the view are drawn to the **right** of the read model. On the timeline, a read model must exist before a screen can show it or an automation can work from it.
 - In a change slice, the read models an event updates are drawn to the right of that event.
 
-Within a change slice, the trigger is drawn directly above its command, and the command directly above its events. These happen together, at one point on the timeline, so they share a column.
+Within a change slice, the trigger is drawn directly above its command, and the command directly above its events. These happen together, at one point on the timeline, so they share a column. A slice with several triggers draws each one in its own lane, all in the slice's column, with an arrow from each to the command.
 
 ### C.2 Columns and lanes
 

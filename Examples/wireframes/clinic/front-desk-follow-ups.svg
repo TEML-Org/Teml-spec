@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Front desk: follow-ups</title>
+  <rect width="480" height="300" fill="#f7f7f7" stroke="#999"/>
+  <rect width="480" height="36" fill="#555"/>
+  <text x="14" y="23" fill="#fff" font-weight="bold">Riverside Clinic</text>
+  <text x="368" y="23" fill="#ddd">Front desk</text>
+  <text x="16" y="62" font-size="15" font-weight="bold">Follow-ups to book</text>
+  <text x="300" y="62" fill="#666">Today · Follow-ups (2)</text>
+  <rect x="16" y="74" width="448" height="36" fill="#fff" stroke="#ccc"/><text x="28" y="97">Ada Lovelace</text><text x="250" y="97" fill="#666">Dr Okafor · in 2 weeks</text><rect x="384" y="80" width="72" height="24" rx="3" fill="#ddd"/><text x="396" y="96">Book</text>
+  <rect x="16" y="116" width="448" height="36" fill="#fff" stroke="#ccc"/><text x="28" y="139">Alan Turing</text><text x="250" y="139" fill="#666">Dr Okafor · in 6 weeks</text><rect x="384" y="122" width="72" height="24" rx="3" fill="#ddd"/><text x="396" y="138">Book</text>
+</svg>
