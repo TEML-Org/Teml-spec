@@ -1,0 +1,36 @@
+# expect: W1 line 16
+# A view that no slice updates.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+  - AuditView: { id: g }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList
+
+  - ShowAudit:
+      view: AuditView
+      readBy:
+        - screen: UserList

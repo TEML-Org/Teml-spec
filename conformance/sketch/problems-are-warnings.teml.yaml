@@ -1,0 +1,29 @@
+# expect: E4 line 8
+# expect: E4 line 11
+# expect: E4 line 16
+# expect: E4 line 22
+# expect: E3 line 29
+# A sketch (§2, §14): its problems are reported as warnings, never errors. Untyped props are E4, and the undefined screen UserList is E3.
+aggs:
+  - UserAgg: [id, name]
+
+views:
+  - UserView: [id, name]
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      events: [AddedUser]
+      views: [UserView]
+
+  - RenameUser:
+      agg: UserAgg
+      events:
+        - RenamedUser: [id, name]
+      views:
+        - UserView: [name]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList

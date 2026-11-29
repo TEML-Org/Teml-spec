@@ -1,0 +1,31 @@
+# expect: W2 line 10
+# A screen that no slice uses.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+  - Settings: { description: Not used yet. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList

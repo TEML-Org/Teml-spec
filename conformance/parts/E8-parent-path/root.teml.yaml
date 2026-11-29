@@ -1,0 +1,17 @@
+# expect: E8 line 7
+# An include path may not contain a .. segment.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+include:
+  - ../valid/users.teml.yaml
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }

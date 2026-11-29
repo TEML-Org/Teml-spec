@@ -1,0 +1,18 @@
+# A part (§3.2): the root's slices continue here.
+views:
+  - UserView: { id: g }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList

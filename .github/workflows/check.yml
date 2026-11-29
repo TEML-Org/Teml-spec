@@ -1,7 +1,7 @@
 # Validates the compliant examples against the schema, so a broken one can't be merged,
 # and checks that the split hotel example merges into the same model as the single file.
-# Then runs the semantic checks (spec §14) and the tools' tests from the private
-# mtalcott-perp-comp/teml-tools against this commit, using the TEML_TOOLS_TOKEN secret.
+# Then runs the semantic checks (spec §14), the tools' tests and the conformance suite with the
+# private TEML-Org/teml-tools against this commit, using the TEML_TOOLS_TOKEN secret.
 name: Check examples
 
 on:
@@ -34,6 +34,7 @@ jobs:
           -s schema/teml-alpha-003.schema.json
           -d Examples/user-compliant.teml.yaml -d Examples/hotel.teml.yaml -d "Examples/features/*.yaml"
           -d Examples/hotel-split/hotel.teml.yaml -d "$RUNNER_TEMP/hotel-split.json"
+          -d "conformance/valid/*.yaml" -d conformance/parts/valid/root.teml.yaml
 
   # teml-tools is private, so it is read with a fine-grained token (Contents: read, that repo only).
   # Without the secret (as on PRs from forks) the job is skipped with a notice.
@@ -51,7 +52,7 @@ jobs:
       - uses: actions/checkout@v7
         if: steps.token.outputs.present
         with:
-          repository: mtalcott-perp-comp/teml-tools
+          repository: TEML-Org/teml-tools
           token: ${{ secrets.TEML_TOOLS_TOKEN }}
           persist-credentials: false
           path: tools
@@ -72,3 +73,4 @@ jobs:
           npm ci
           npm run check
           npm test
+          node spec/scripts/conformance.mjs node core/teml.mjs check

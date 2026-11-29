@@ -44,6 +44,8 @@ You can write TEML as a quick **sketch** (no header, untyped props) or as a **co
 | [`Examples/hotel.teml.yaml`](Examples/hotel.teml.yaml) | The classic Event Modeling hotel example: actors, screens, view slices, a payment provider that calls our API, and specs |
 | [`Examples/features/`](Examples/features/) | Small examples of actors and screens, view slices, and an external system |
 | [`Examples/hotel-split/`](Examples/hotel-split/) | The hotel example split across a root file and three parts (`include`, spec §3.2) |
+| [`conformance/`](conformance/) | Documents that test a processor against the validation rules (§14), each with the problems it must report |
+| [`scripts/conformance.mjs`](scripts/conformance.mjs) | Runs any processor over the conformance suite |
 | [`scripts/merge-parts.mjs`](scripts/merge-parts.mjs) | Merges a root file with its parts; CI uses it to check the split example |
 
 The tools (the checker, the `<teml-board>` web component and the coming viewer) moved to their own repository, TEML-Org/teml-tools, on 2026-10-05. It is private for now; the boards they draw are at [teml.org/demos](https://teml.org/demos/).

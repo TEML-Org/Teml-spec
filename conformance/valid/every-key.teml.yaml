@@ -1,0 +1,155 @@
+# expect: nothing
+# Uses every section and slice key once, so a processor that accepts it reads the whole language.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Library
+  description: Members borrow books.
+  version: "1.2"
+
+types:
+  - Address:
+      street: s
+      city: s
+  - LoanState:
+      enum: [Open, Returned]
+
+actors:
+  - Librarian:
+      description: Lends books at the desk.
+  - Member:
+
+screens:
+  - LoanDesk:
+      actor: Librarian
+      wireframe: https://example.com/loan-desk
+  - MyLoans:
+      actor: Member
+      description: The member's current loans.
+
+systems:
+  - Catalogue:
+      description: The city catalogue. Calls our API when a book is withdrawn.
+
+automations:
+  - OverdueNotifier:
+      description: Reminds members about overdue books.
+      schedule: every day at 08:00
+
+aggs:
+  - BookAgg:
+      bookId: g
+      title: s
+      withdrawn: bool
+  - LoanAgg:
+      loanId: g
+      bookId: g
+      memberId: g
+      due: date
+      state: LoanState
+
+views:
+  - Loans:
+      loanId: g
+      bookId: g
+      memberId: g
+      memberAddress: Address?
+      due: date
+      tags: s[]
+      borrowedAt: dt
+      fee: dec
+      renewals: int
+      extra: any
+  - OverdueLoans:
+      loanId: g
+      memberId: g
+      due: date
+
+slices:
+  - WithdrawBook:
+      agg: BookAgg
+      trigger: { system: Catalogue }
+      command:
+        WithdrawBook: { bookId: g }
+      events:
+        - BookWithdrawn: { bookId: g }
+      existing: true
+      status: Waiting on the catalogue team   # any text is allowed (§12.1)
+
+  - LendBook:
+      agg: LoanAgg
+      trigger: { screen: LoanDesk, wireframe: wireframes/lend.svg }
+      command:
+        LendBook: { loanId: g, bookId: g, memberId: g }
+      events:
+        - BookLent:
+            loanId: g
+            bookId: g
+            memberId: g
+            due: date
+            borrower:
+              name: s
+              address: Address
+      views:
+        - Loans: [loanId, bookId, memberId, due]
+        - OverdueLoans
+      meta:
+        Story: LIB-42
+        Points: 3
+        Ready: true
+        Link: https://example.com/LIB-42
+      status: Planned
+      existing: true
+      userStory: As a librarian, I want to lend a book, so that I know who has it.
+      description: Add the due date, 21 days after the loan.
+      x-owner: desk-team
+      specs:
+        - name: lends a book
+          when:
+            LendBook: { loanId: l-1, bookId: b-1, memberId: m-1 }
+          then:
+            - BookLent: { loanId: l-1, due: 2026-12-20 }
+        - name: rejects a withdrawn book
+          given:
+            - BookWithdrawn: { bookId: b-1 }
+          when:
+            LendBook: { loanId: l-2, bookId: b-1, memberId: m-1 }
+          then:
+            - error: BookWithdrawn
+
+  - ShowLoans:
+      view: Loans
+      readBy:
+        - screen: MyLoans
+        - screen: LoanDesk
+          wireframe: wireframes/loans.svg
+      specs:
+        - name: shows a new loan
+          given:
+            - BookLent: { loanId: l-1, bookId: b-1, memberId: m-1, due: 2026-12-20 }
+          then:
+            - Loans: { loanId: l-1, due: 2026-12-20 }
+
+  - OverdueTodo:
+      view: OverdueLoans
+      readBy:
+        - automation: OverdueNotifier
+
+  - RemindMember:
+      agg: LoanAgg
+      trigger: { automation: OverdueNotifier }
+      command: RemindMember
+      events:
+        - MemberReminded: { loanId: g }
+      specs:
+        - name: reminds about an overdue loan
+          given:
+            - BookLent: { loanId: l-1, due: 2026-11-01 }
+          then:
+            - RemindMember: { loanId: l-1 }
+
+  - DropFeature:
+      agg: LoanAgg
+      events:
+        - FeatureDropped: { loanId: g }
+      status: Declined
+      description: Members asked for it, but no one would use it.

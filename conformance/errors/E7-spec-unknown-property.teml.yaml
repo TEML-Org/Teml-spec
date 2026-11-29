@@ -1,0 +1,36 @@
+# expect: E7 line 29
+# A spec instance gives a property its command does not define.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+      specs:
+        - name: adds a user
+          when:
+            AddUser: { id: u-1, email: ada@example.com }
+          then:
+            - AddedUser: { id: u-1 }
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList
