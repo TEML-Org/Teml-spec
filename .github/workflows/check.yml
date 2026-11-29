@@ -34,6 +34,7 @@ jobs:
           -s schema/teml-alpha-003.schema.json
           -d Examples/user-compliant.teml.yaml -d Examples/hotel.teml.yaml -d "Examples/features/*.yaml"
           -d Examples/hotel-split/hotel.teml.yaml -d "$RUNNER_TEMP/hotel-split.json"
+          -d "conformance/valid/*.yaml" -d conformance/parts/valid/root.teml.yaml
 
   # teml-tools is private, so it is read with a fine-grained token (Contents: read, that repo only).
   # Without the secret (as on PRs from forks) the job is skipped with a notice.

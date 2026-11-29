@@ -1,0 +1,30 @@
+# expect: E10 line 25
+# §3.1: a key the spec does not define, here a misspelt views, is an error.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      veiws: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList

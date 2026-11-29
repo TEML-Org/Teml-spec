@@ -1,0 +1,17 @@
+# expect: nothing
+# A root and one part. The part's slices use names defined in the root, which resolve across files.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+include:
+  - users.teml.yaml
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }

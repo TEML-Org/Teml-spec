@@ -1,0 +1,27 @@
+# expect: E3 line 16
+# A slice names an aggregate that is not defined.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: AccountAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList

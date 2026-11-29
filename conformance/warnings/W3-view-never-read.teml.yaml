@@ -1,0 +1,24 @@
+# expect: W3 line 14
+# A view that is updated but no view slice reads.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]

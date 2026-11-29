@@ -1,0 +1,17 @@
+# expect: E2 users.teml.yaml line 3
+# Names are unique across all of a model's files: the part defines UserView again.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+include:
+  - users.teml.yaml
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }

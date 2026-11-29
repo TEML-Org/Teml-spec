@@ -1,0 +1,32 @@
+# expect: W4 line 8
+# An automation issues a command but reads no view.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+automations:
+  - Importer: { description: Imports users nightly. }
+
+screens:
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { automation: Importer }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList

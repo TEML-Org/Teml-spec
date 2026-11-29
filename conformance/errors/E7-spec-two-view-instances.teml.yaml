@@ -1,0 +1,37 @@
+# expect: E7 line 36
+# A view slice's then holds exactly one instance of its view.
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Users
+
+screens:
+  - UserForm: { description: Adds a user. }
+  - UserList: { description: Lists the users. }
+
+aggs:
+  - UserAgg: { id: g, name: s }
+
+views:
+  - UserView: { id: g, name: s }
+
+slices:
+  - AddUser:
+      agg: UserAgg
+      trigger: { screen: UserForm }
+      command:
+        AddUser: { id: g, name: s }
+      events:
+        - AddedUser: { id: g, name: s }
+      views: [UserView]
+
+  - ShowUsers:
+      view: UserView
+      readBy:
+        - screen: UserList
+      specs:
+        - name: shows a user
+          given:
+            - AddedUser: { id: u-1, name: Ada }
+          then:
+            - UserView: { id: u-1 }
+            - UserView: { id: u-2 }
