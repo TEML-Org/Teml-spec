@@ -43,6 +43,7 @@ You can write TEML as a quick **sketch** (no header, untyped props) or as a **co
 | [`Examples/user-compliant.teml.yaml`](Examples/user-compliant.teml.yaml) | The user example as a compliant document |
 | [`Examples/hotel.teml.yaml`](Examples/hotel.teml.yaml) | The classic Event Modeling hotel example: actors, screens, view slices, a payment provider that calls our API, and specs |
 | [`Examples/returns.teml.yaml`](Examples/returns.teml.yaml) | Returns for an online store: existing and new slices, two external systems, automations, and a command with two possible events |
+| [`Examples/clinic.teml.yaml`](Examples/clinic.teml.yaml) | Appointments at a clinic: three actors, a screen with a different wireframe in each slice, an SMS gateway, and scheduled automations |
 | [`Examples/features/`](Examples/features/) | Small examples of actors and screens, view slices, and an external system |
 | [`Examples/hotel-split/`](Examples/hotel-split/) | The hotel example split across a root file and three parts (`include`, spec §3.2) |
 | [`conformance/`](conformance/) | Documents that test a processor against the validation rules (§14), each with the problems it must report |

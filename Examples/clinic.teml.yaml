@@ -1,0 +1,430 @@
+# yaml-language-server: $schema=../schema/teml-alpha-003.schema.json
+#
+# Clinic appointments: patients book online, get a text reminder, check in at the
+# front desk and see a doctor. It shows three actors with their own screens, one
+# screen read by two actors, a screen that looks different in each slice that uses
+# it (wireframes), a command issued from two screens, an external SMS gateway that
+# calls our API, scheduled automations, and specs.
+
+apiVersion: teml.org/v-alpha-003
+metadata:
+  name: Riverside Clinic
+  description: Booking, reminders and visits for a small clinic.
+
+types:
+  - AppointmentState:
+      enum: [Booked, Confirmed, CheckedIn, InVisit, Completed, Cancelled, NoShow]
+  - Visit:
+      day: date
+      doctorId: g
+      notes: s
+
+actors:
+  - Patient:
+      description: Books and keeps appointments.
+  - Receptionist:
+      description: Runs the front desk and the doctors' calendars.
+  - Doctor:
+      description: Sees patients and writes visit notes.
+
+screens:
+  - PatientSignup:
+      actor: Patient
+  - BookingPage:
+      actor: Patient
+      description: Free times for each doctor, by day.
+      wireframe: wireframes/clinic/book-slot.svg
+  - MyAppointments:
+      actor: Patient
+  - ScheduleEditor:
+      actor: Receptionist
+      description: Where the front desk opens the times each doctor can be booked.
+  - FrontDeskConsole:
+      actor: Receptionist
+      description: The front desk's screen for the day.
+      wireframe: wireframes/clinic/front-desk-day.svg
+  - DoctorWorklist:
+      actor: Doctor
+      description: The doctor's patients who are waiting.
+      wireframe: wireframes/clinic/doctor-worklist.svg
+  - VisitNotes:
+      actor: Doctor
+
+systems:
+  - SmsGateway:
+      description: Sends our texts, and calls POST /webhooks/sms when a patient replies.
+
+automations:
+  - ReminderSender:
+      description: Texts each patient the day before their appointment.
+      schedule: every 15 minutes
+  - NoShowMarker:
+      description: Marks an appointment as a no-show an hour after it starts, if the patient never checked in.
+      schedule: every 15 minutes
+
+aggs:
+  - PatientAgg:
+      patientId: g
+      name: s
+      phone: s
+      dateOfBirth: date
+  - ScheduleAgg:
+      doctorId: g
+      day: date
+      times: s[]
+  - AppointmentAgg:
+      appointmentId: g
+      patientId: g
+      doctorId: g
+      startsAt: dt
+      state: AppointmentState
+
+views:
+  - PatientDirectory:
+      patientId: g
+      name: s
+      phone: s
+      dateOfBirth: date
+  - AvailableSlots:
+      doctorId: g
+      day: date
+      freeTimes: s[]
+  - PatientAppointments:
+      patientId: g
+      appointmentId: g
+      doctorId: g
+      startsAt: dt
+      state: AppointmentState
+  - DaySchedule:
+      appointmentId: g
+      patientName: s
+      doctorId: g
+      startsAt: dt
+      state: AppointmentState
+  - RemindersDue:
+      appointmentId: g
+      phone: s
+      startsAt: dt
+  - WaitingRoom:
+      appointmentId: g
+      patientName: s
+      doctorId: g
+      checkedInAt: dt
+  - PatientHistory:
+      patientId: g
+      visits: Visit[]
+  - AppointmentsPastDue:
+      appointmentId: g
+      startsAt: dt
+  - FollowUpsToBook:
+      patientId: g
+      doctorId: g
+      inWeeks: int
+
+slices:
+  # ---- Setting up ----
+  - RegisterPatient:
+      agg: PatientAgg
+      trigger: { screen: PatientSignup }
+      command:
+        RegisterPatient: { patientId: g, name: s, phone: s, dateOfBirth: date }
+      events:
+        - PatientRegistered: { patientId: g, name: s, phone: s, dateOfBirth: date }
+      views:
+        - PatientDirectory
+        - DaySchedule: [patientName]
+        - WaitingRoom: [patientName]
+        - RemindersDue: [phone]
+
+  - OpenSlots:
+      agg: ScheduleAgg
+      trigger: { screen: ScheduleEditor }
+      command:
+        OpenSlots:
+          doctorId: g
+          day: date
+          times: s[]
+      events:
+        - SlotsOpened:
+            doctorId: g
+            day: date
+            times: s[]
+      views:
+        - AvailableSlots: [doctorId, day, freeTimes]
+
+  - FindPatient:
+      view: PatientDirectory
+      readBy:
+        - screen: FrontDeskConsole
+
+  # ---- Booking ----
+  - FindSlot:
+      view: AvailableSlots
+      readBy:
+        - screen: BookingPage
+        - screen: FrontDeskConsole
+      specs:
+        - name: hides a time once it is booked
+          given:
+            - SlotsOpened: { doctorId: d-1, day: 2026-12-03, times: ["09:00", "09:30"] }
+            - AppointmentBooked: { doctorId: d-1, startsAt: "2026-12-03T09:00:00Z" }
+          then:
+            - AvailableSlots: { doctorId: d-1, day: 2026-12-03, freeTimes: ["09:30"] }
+
+  - BookAppointment:
+      userStory: >
+        As a patient, I want to book a time that suits me online,
+        so that I don't have to phone during opening hours.
+      description: The front desk books for patients who phone, and for follow-ups after a visit.
+      meta:
+        Story: CLN-3
+      agg: AppointmentAgg
+      trigger:
+        - screen: BookingPage
+          wireframe: wireframes/clinic/book-confirm.svg
+        - screen: FrontDeskConsole
+      command:
+        BookAppointment: { appointmentId: g, patientId: g, doctorId: g, startsAt: dt, reason: s }
+      events:
+        - AppointmentBooked: { appointmentId: g, patientId: g, doctorId: g, startsAt: dt, reason: s }
+      views:
+        - AvailableSlots: [doctorId, freeTimes]
+        - PatientAppointments: [patientId, appointmentId, doctorId, startsAt, state]
+        - DaySchedule: [appointmentId, doctorId, startsAt, state]
+        - RemindersDue: [appointmentId, startsAt]
+        - AppointmentsPastDue: [appointmentId, startsAt]
+        - FollowUpsToBook: [patientId, doctorId]
+      specs:
+        - name: books a free time
+          given:
+            - SlotsOpened: { doctorId: d-1, day: 2026-12-03, times: ["09:00"] }
+          when:
+            BookAppointment: { appointmentId: a-1, patientId: p-1, doctorId: d-1, startsAt: "2026-12-03T09:00:00Z", reason: Sore knee }
+          then:
+            - AppointmentBooked: { appointmentId: a-1, patientId: p-1, doctorId: d-1, startsAt: "2026-12-03T09:00:00Z" }
+        - name: refuses a time that is already booked
+          given:
+            - SlotsOpened: { doctorId: d-1, day: 2026-12-03, times: ["09:00"] }
+            - AppointmentBooked: { appointmentId: a-1, doctorId: d-1, startsAt: "2026-12-03T09:00:00Z" }
+          when:
+            BookAppointment: { appointmentId: a-2, doctorId: d-1, startsAt: "2026-12-03T09:00:00Z" }
+          then:
+            - error: SlotTaken
+        - name: refuses a time the doctor hasn't opened
+          when:
+            BookAppointment: { appointmentId: a-1, doctorId: d-1, startsAt: "2026-12-03T07:00:00Z" }
+          then:
+            - error: NoSuchSlot
+
+  - ShowMyAppointments:
+      view: PatientAppointments
+      readBy:
+        - screen: MyAppointments
+
+  - RescheduleAppointment:
+      agg: AppointmentAgg
+      trigger: { screen: MyAppointments }
+      command:
+        RescheduleAppointment: { appointmentId: g, startsAt: dt, requestedAt: dt }
+      events:
+        - AppointmentRescheduled: { appointmentId: g, startsAt: dt }
+      views:
+        - AvailableSlots: [freeTimes]
+        - PatientAppointments: [appointmentId, startsAt]
+        - DaySchedule: [appointmentId, startsAt]
+        - RemindersDue: [appointmentId, startsAt]
+        - AppointmentsPastDue: [appointmentId, startsAt]
+      specs:
+        - name: refuses to move an appointment less than a day before it
+          given:
+            - AppointmentBooked: { appointmentId: a-1, startsAt: "2026-12-03T09:00:00Z" }
+          when:
+            RescheduleAppointment: { appointmentId: a-1, startsAt: "2026-12-04T09:00:00Z", requestedAt: "2026-12-02T15:00:00Z" }
+          then:
+            - error: TooLateToReschedule
+
+  - CancelAppointment:
+      agg: AppointmentAgg
+      trigger: { screen: MyAppointments }
+      command:
+        CancelAppointment: { appointmentId: g }
+      events:
+        - AppointmentCancelled: { appointmentId: g }
+      views:
+        - AvailableSlots: [freeTimes]
+        - PatientAppointments: [appointmentId, state]
+        - DaySchedule: [appointmentId, state]
+        - RemindersDue: [appointmentId]
+        - AppointmentsPastDue: [appointmentId]
+
+  # ---- Reminders ----
+  - RemindersTodo:
+      view: RemindersDue
+      readBy:
+        - automation: ReminderSender
+
+  - SendReminder:
+      description: Sends the text through the SMS gateway, asking the patient to reply YES to confirm.
+      agg: AppointmentAgg
+      trigger: { automation: ReminderSender }
+      command:
+        SendReminder: { appointmentId: g, phone: s }
+      events:
+        - ReminderSent: { appointmentId: g }
+      views:
+        - RemindersDue: [appointmentId]
+      specs:
+        - name: reminds a patient about tomorrow's appointment
+          given:
+            - PatientRegistered: { patientId: p-1, phone: "+44 7700 900123" }
+            - AppointmentBooked: { appointmentId: a-1, patientId: p-1 }
+          then:
+            - SendReminder: { appointmentId: a-1, phone: "+44 7700 900123" }
+        - name: doesn't remind about a cancelled appointment
+          given:
+            - AppointmentBooked: { appointmentId: a-1, patientId: p-1 }
+            - AppointmentCancelled: { appointmentId: a-1 }
+          then: []
+
+  - ConfirmBySms:
+      agg: AppointmentAgg
+      trigger: { system: SmsGateway }
+      command:
+        ConfirmAppointment: { appointmentId: g }
+      events:
+        - AppointmentConfirmed: { appointmentId: g }
+      views:
+        - PatientAppointments: [appointmentId, state]
+        - DaySchedule: [appointmentId, state]
+
+  # ---- The visit ----
+  - ShowDaySchedule:
+      view: DaySchedule
+      readBy:
+        - screen: FrontDeskConsole
+      specs:
+        - name: shows who has confirmed
+          given:
+            - PatientRegistered: { patientId: p-1, name: Ada Lovelace }
+            - AppointmentBooked: { appointmentId: a-1, patientId: p-1, startsAt: "2026-12-03T09:00:00Z" }
+            - AppointmentConfirmed: { appointmentId: a-1 }
+          then:
+            - DaySchedule: { appointmentId: a-1, patientName: Ada Lovelace, state: Confirmed }
+
+  - CheckIn:
+      agg: AppointmentAgg
+      trigger: { screen: FrontDeskConsole, wireframe: wireframes/clinic/front-desk-check-in.svg }
+      command:
+        CheckIn: { appointmentId: g }
+      events:
+        - PatientCheckedIn: { appointmentId: g, doctorId: g, checkedInAt: dt }
+      views:
+        - DaySchedule: [appointmentId, state]
+        - WaitingRoom: [appointmentId, doctorId, checkedInAt]
+        - AppointmentsPastDue: [appointmentId]
+      specs:
+        - name: checks in a booked patient
+          given:
+            - AppointmentBooked: { appointmentId: a-1, doctorId: d-1 }
+          when:
+            CheckIn: { appointmentId: a-1 }
+          then:
+            - PatientCheckedIn: { appointmentId: a-1, doctorId: d-1 }
+        - name: refuses a cancelled appointment
+          given:
+            - AppointmentBooked: { appointmentId: a-1 }
+            - AppointmentCancelled: { appointmentId: a-1 }
+          when:
+            CheckIn: { appointmentId: a-1 }
+          then:
+            - error: NotBooked
+
+  - ShowWaitingRoom:
+      view: WaitingRoom
+      readBy:
+        - screen: DoctorWorklist
+
+  - StartVisit:
+      agg: AppointmentAgg
+      trigger: { screen: DoctorWorklist }
+      command:
+        StartVisit: { appointmentId: g }
+      events:
+        - VisitStarted: { appointmentId: g }
+      views:
+        - WaitingRoom: [appointmentId]
+        - DaySchedule: [appointmentId, state]
+
+  - CompleteVisit:
+      agg: AppointmentAgg
+      trigger: { screen: VisitNotes }
+      command:
+        CompleteVisit: { appointmentId: g, notes: s, followUpInWeeks: int? }
+      events:
+        - VisitCompleted: { appointmentId: g, patientId: g, doctorId: g, day: date, notes: s, followUpInWeeks: int? }
+      views:
+        - PatientHistory: [patientId, visits]
+        - FollowUpsToBook: [patientId, doctorId, inWeeks]
+        - DaySchedule: [appointmentId, state]
+      specs:
+        - name: asks for a follow-up visit
+          given:
+            - VisitStarted: { appointmentId: a-1 }
+          when:
+            CompleteVisit: { appointmentId: a-1, notes: Sprain. Rest and ice., followUpInWeeks: 2 }
+          then:
+            - VisitCompleted: { appointmentId: a-1, followUpInWeeks: 2 }
+
+  - ShowPatientHistory:
+      view: PatientHistory
+      readBy:
+        - screen: VisitNotes
+      specs:
+        - name: lists earlier visits
+          given:
+            - VisitCompleted: { appointmentId: a-1, patientId: p-1, doctorId: d-1, day: 2026-12-03, notes: Sprain. Rest and ice. }
+          then:
+            - PatientHistory: { patientId: p-1, visits: [{ day: 2026-12-03, doctorId: d-1, notes: Sprain. Rest and ice. }] }
+
+  # ---- No-shows ----
+  - PastDueTodo:
+      view: AppointmentsPastDue
+      readBy:
+        - automation: NoShowMarker
+
+  - MarkNoShow:
+      agg: AppointmentAgg
+      trigger: { automation: NoShowMarker }
+      command:
+        MarkNoShow: { appointmentId: g }
+      events:
+        - NoShowRecorded: { appointmentId: g }
+      views:
+        - AppointmentsPastDue: [appointmentId]
+        - PatientAppointments: [appointmentId, state]
+        - DaySchedule: [appointmentId, state]
+      specs:
+        - name: marks a patient who never came, an hour after the start
+          given:
+            - AppointmentBooked: { appointmentId: a-1, startsAt: "2026-12-03T09:00:00Z" }
+          then:
+            - MarkNoShow: { appointmentId: a-1 }
+        - name: leaves a patient who checked in
+          given:
+            - AppointmentBooked: { appointmentId: a-1, startsAt: "2026-12-03T09:00:00Z" }
+            - PatientCheckedIn: { appointmentId: a-1 }
+          then: []
+
+  # ---- Follow-ups ----
+  - FollowUpTodo:
+      view: FollowUpsToBook
+      readBy:
+        - screen: FrontDeskConsole
+          wireframe: wireframes/clinic/front-desk-follow-ups.svg
+
+  - OfferVideoVisits:
+      status: Declined
+      description: Video visits. Declined for now; the clinic's insurer doesn't cover them.
+      agg: AppointmentAgg
+      events:
+        - VideoVisitBooked: { appointmentId: g }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Front desk: check in</title>
+  <rect width="480" height="300" fill="#f7f7f7" stroke="#999"/>
+  <rect width="480" height="36" fill="#555"/>
+  <text x="14" y="23" fill="#fff" font-weight="bold">Riverside Clinic</text>
+  <text x="368" y="23" fill="#ddd">Front desk</text>
+  <rect width="480" height="300" y="36" fill="#000" opacity="0.25"/>
+  <rect x="90" y="70" width="300" height="180" rx="4" fill="#fff" stroke="#888"/>
+  <text x="108" y="98" font-size="15" font-weight="bold">Check in Ada Lovelace</text>
+  <text x="108" y="124">09:00 with Dr Okafor</text>
+  <text x="108" y="142" fill="#666">Born 10 Dec 1815 · +44 7700 900123</text>
+  <text x="108" y="170">Confirmed by text yesterday</text>
+  <rect x="228" y="206" width="64" height="28" rx="3" fill="#ddd"/><text x="242" y="225">Cancel</text>
+  <rect x="300" y="206" width="72" height="28" rx="3" fill="#555"/><text x="309" y="225" fill="#fff" font-weight="bold">Check in</text>
+</svg>

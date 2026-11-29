@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Booking: free times</title>
+  <rect width="480" height="300" fill="#f7f7f7" stroke="#999"/>
+  <rect width="480" height="36" fill="#555"/>
+  <text x="14" y="23" fill="#fff" font-weight="bold">Riverside Clinic</text>
+  <text x="396" y="23" fill="#ddd">Ada L.</text>
+  <text x="16" y="62" font-size="15" font-weight="bold">Book an appointment</text>
+  <rect x="16" y="74" width="180" height="28" fill="#fff" stroke="#888"/><text x="26" y="93">Dr Okafor (GP)</text>
+  <rect x="204" y="74" width="140" height="28" fill="#fff" stroke="#888"/><text x="214" y="93">Thu 3 Dec 2026</text>
+  <rect x="16" y="116" width="448" height="40" fill="#fff" stroke="#ccc"/><text x="28" y="141">09:00</text><text x="120" y="141" fill="#666">20 minutes</text><rect x="400" y="124" width="56" height="24" rx="3" fill="#ddd"/><text x="414" y="140">Book</text>
+  <rect x="16" y="162" width="448" height="40" fill="#fff" stroke="#ccc"/><text x="28" y="187">09:30</text><text x="120" y="187" fill="#666">20 minutes</text><rect x="400" y="170" width="56" height="24" rx="3" fill="#ddd"/><text x="414" y="186">Book</text>
+  <rect x="16" y="208" width="448" height="40" fill="#fff" stroke="#ccc"/><text x="28" y="233">10:00</text><text x="120" y="233" fill="#666">20 minutes</text><rect x="400" y="216" width="56" height="24" rx="3" fill="#ddd"/><text x="414" y="232">Book</text>
+  <text x="16" y="276" fill="#999">10:30 to 12:00 are taken</text>
+</svg>

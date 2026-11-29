@@ -729,6 +729,7 @@ A **correction** fixes a typo, unclear wording, a broken link or an example that
 - [`Examples/user-compliant.teml.yaml`](../Examples/user-compliant.teml.yaml): the user example as a compliant document.
 - [`Examples/hotel.teml.yaml`](../Examples/hotel.teml.yaml): the classic Event Modeling hotel example, using actors, screens, view slices, automations, and an external payment provider that calls our API.
 - [`Examples/returns.teml.yaml`](../Examples/returns.teml.yaml): returns for an online store, added to a store whose ordering is already built. Two external systems call our API, automations work from to-do views, and one command has two possible events.
+- [`Examples/clinic.teml.yaml`](../Examples/clinic.teml.yaml): appointments at a clinic. Three actors with their own screens, a view read by two actors, a screen with a different wireframe in each slice, a command issued from two screens, an SMS gateway that calls our API, and scheduled automations.
 - [`Examples/hotel-split/`](../Examples/hotel-split/): the same model split across a root file and three parts (§3.2).
 - [`Examples/features/existing-slices.teml.yaml`](../Examples/features/existing-slices.teml.yaml): changes to a running system, with existing and new slices (§12.1).
 - [`Examples/features/several-triggers.teml.yaml`](../Examples/features/several-triggers.teml.yaml): one command issued from two screens and an external system (§12.5).
