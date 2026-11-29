@@ -1,6 +1,6 @@
 # expect: E3 line 16
 # agg names a view: the name is defined, but not as an aggregate.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

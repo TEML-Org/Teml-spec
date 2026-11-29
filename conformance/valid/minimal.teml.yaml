@@ -1,6 +1,6 @@
 # expect: nothing
 # The smallest model that is compliant and has no warnings: one change slice and one view slice.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

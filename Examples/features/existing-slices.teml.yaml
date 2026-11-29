@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../schema/teml-alpha-003.schema.json
+# yaml-language-server: $schema=../../schema/teml-beta-001.schema.json
 #
 # Feature demo: existing slices (spec §12.1).
 # A model of changes to a system that is already running. `existing: true`
@@ -6,7 +6,7 @@
 # is left, so an existing slice that needs changes is `Planned` too, with its
 # description saying what changes.
 
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Library loans
   description: A library that already lends books adds due dates and renewals.

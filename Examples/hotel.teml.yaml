@@ -1,11 +1,11 @@
-# yaml-language-server: $schema=../schema/teml-alpha-003.schema.json
+# yaml-language-server: $schema=../schema/teml-beta-001.schema.json
 #
 # Hotel booking: the classic Event Modeling example (see eventmodeling.org)
-# as a compliant TEML document. It uses every v-alpha-003 feature: actors and
+# as a compliant TEML document. It uses every v-beta-001 feature: actors and
 # screens, change and view slices, automations, an external system that calls
 # our API, and specs.
 
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Hotel
   description: >

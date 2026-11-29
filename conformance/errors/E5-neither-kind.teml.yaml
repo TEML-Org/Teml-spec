@@ -1,6 +1,6 @@
 # expect: E5 line 27
 # A slice has neither events nor view.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

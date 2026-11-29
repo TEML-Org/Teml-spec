@@ -1,6 +1,6 @@
 # expect: E9 line 35
 # A wireframe is only allowed on a screen trigger or reader.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

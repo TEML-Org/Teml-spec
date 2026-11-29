@@ -1,6 +1,6 @@
 # expect: E9 line 22
 # §12.5: a list of triggers names each screen or system once.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

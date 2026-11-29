@@ -1,6 +1,6 @@
 # expect: E7 line 34
 # A view slice's spec has a when; only change slices have one.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

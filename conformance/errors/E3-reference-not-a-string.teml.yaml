@@ -1,6 +1,6 @@
 # expect: E3 line 19
 # §5: a reference that is not a string is an error.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

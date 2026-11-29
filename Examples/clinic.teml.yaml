@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schema/teml-alpha-003.schema.json
+# yaml-language-server: $schema=../schema/teml-beta-001.schema.json
 #
 # Clinic appointments: patients book online, get a text reminder, check in at the
 # front desk and see a doctor. It shows three actors with their own screens, one
@@ -6,7 +6,7 @@
 # it (wireframes), a command issued from two screens, an external SMS gateway that
 # calls our API, scheduled automations, and specs.
 
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Riverside Clinic
   description: Booking, reminders and visits for a small clinic.

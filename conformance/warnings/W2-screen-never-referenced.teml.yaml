@@ -1,6 +1,6 @@
 # expect: W2 line 10
 # A screen that no slice uses.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

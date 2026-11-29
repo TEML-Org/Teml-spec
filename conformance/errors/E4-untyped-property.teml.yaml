@@ -1,6 +1,6 @@
 # expect: E4 line 15
 # A compliant document lists props by name only (§6.5).
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

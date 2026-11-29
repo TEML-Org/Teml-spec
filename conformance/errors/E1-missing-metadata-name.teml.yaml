@@ -1,6 +1,6 @@
 # expect: E1 line 5
 # metadata has no name.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   description: Users
 

@@ -1,6 +1,6 @@
 # expect: E8 line 8
 # The same part is included twice.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 include:

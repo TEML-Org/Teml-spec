@@ -1,6 +1,6 @@
 # expect: nothing
 # A root and one part. The part's slices use names defined in the root, which resolve across files.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 include:

@@ -31,7 +31,7 @@ jobs:
         run: >-
           npx ajv validate --spec=draft2020 -c ajv-formats --all-errors
           --strict=true --strict-types=false --strict-required=false --allow-matching-properties
-          -s schema/teml-alpha-003.schema.json
+          -s schema/teml-beta-001.schema.json
           -d Examples/user-compliant.teml.yaml -d Examples/hotel.teml.yaml -d Examples/returns.teml.yaml -d Examples/clinic.teml.yaml -d "Examples/features/*.yaml"
           -d Examples/hotel-split/hotel.teml.yaml -d "$RUNNER_TEMP/hotel-split.json"
           -d "conformance/valid/*.yaml" -d conformance/parts/valid/root.teml.yaml

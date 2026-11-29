@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schema/teml-alpha-003.schema.json
+# yaml-language-server: $schema=../schema/teml-beta-001.schema.json
 #
 # Online store returns: a customer returns part of an order, the carrier takes it back,
 # the warehouse inspects it, and the payment provider refunds it. Ordering is already
@@ -6,7 +6,7 @@
 # API, automations working from to-do views, a command with two possible events, list
 # and enum types, and specs that refuse a command.
 
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Store returns
   description: Customers return delivered orders and get their money back.

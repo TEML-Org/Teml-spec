@@ -1,6 +1,6 @@
 # expect: E4 line 15
 # [s] was removed in v-alpha-003; a list is written s[].
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

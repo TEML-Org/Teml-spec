@@ -5,6 +5,7 @@
 **Machine-readable schema:** [`schema/teml-alpha-003.schema.json`](../schema/teml-alpha-003.schema.json)
 **Website:** <https://teml.org>
 **Previous version:** [`teml.org/v-alpha-002`](teml-alpha-002.md). See [Changes from v-alpha-002](#changes-from-v-alpha-002) at the end.
+**Superseded by:** [`teml.org/v-beta-001`](teml-beta-001.md), the first beta version, with the same language.
 
 ---
 

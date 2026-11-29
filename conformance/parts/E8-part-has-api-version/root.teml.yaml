@@ -1,6 +1,6 @@
 # expect: E8 users.teml.yaml line 2
 # A part may not contain apiVersion, metadata or include.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 include:

@@ -1,6 +1,6 @@
 # expect: E9 line 26
 # existing must be true or false.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

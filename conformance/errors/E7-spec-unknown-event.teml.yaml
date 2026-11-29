@@ -1,6 +1,6 @@
 # expect: E7 line 31
 # A spec's then names an event that no slice defines.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 
