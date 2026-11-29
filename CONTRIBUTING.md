@@ -39,7 +39,7 @@ Typos, unclear wording, broken links and mistakes in examples don't need a propo
     - a test in [`conformance/`](conformance/) for each new or changed rule in §14 (see its README);
     - Appendix B updated, if the change answers an open question or sets new ones aside;
     - the README's History, for a notable change.
-4. **Pass CI.** Every pull request checks the compliant examples against the schema and checks that the split hotel example merges into the same model as `hotel.teml.yaml`. A second job runs the semantic checks (§14) and the tools' tests against your branch. It needs a secret, so it is skipped on pull requests from forks; a maintainer runs it for you.
+4. **Pass CI.** Every pull request checks the compliant examples against the schema and checks that the split hotel example merges into the same model as `hotel.teml.yaml`. A second job runs the semantic checks (§14), the tools' tests and the conformance suite against your branch. It needs a secret, so it is skipped on pull requests from forks; a maintainer runs it for you.
 5. **Review and merge.** A maintainer reviews the pull request, may ask for screenshots of the board for a change that affects how a model is drawn, and merges it when it's ready. After the merge, the maintainers update the tools and teml.org.
 
 ## Versions

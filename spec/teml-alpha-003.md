@@ -665,7 +665,7 @@ The conformance suite in [`conformance/`](../conformance/) has at least one docu
 - E6 A view update lists a property the view does not have.
 - E7 A spec instance names an unknown command, event or view, or a property it does not define; or its `when`/`then` does not fit the slice (§13).
 - E8 An `include` path is not allowed, or names a file that cannot be read or is listed twice; or a part contains `apiVersion`, `metadata` or `include` (§3.2).
-- E9 A slice key has the wrong shape, such as `existing` that isn't `true` or `false` (§12.1), a `meta` value that is a list or a mapping (§12.7), or a `wireframe` on a trigger or reader that isn't a screen (§12.5, §12.6).
+- E9 A value has the wrong shape, such as a section that isn't a list (§4), `existing` that isn't `true` or `false` (§12.1), a `meta` value that is a list or a mapping (§12.7), or a `wireframe` on a trigger or reader that isn't a screen (§12.5, §12.6).
 - E10 A mapping has a key that this spec does not define and that is not an extension key; or a property map has a key that is not a valid property name (§3.1).
 
 **Warnings**
@@ -816,7 +816,7 @@ v-alpha-003 removes features rather than adding them. Each removed feature had a
 - **Added: `wireframe` on screen triggers and readers** (§12.5, §12.6), for an image of the screen as it looks in that slice. A relative `wireframe` path is relative to the file it is written in (§10.2). E5 covers a `wireframe` given with an automation or a system. Added on 2026-10-18.
 - **Changed: versioning** (§15) defines beta versions, corrections and breaking changes, and makes the §14 codes stable from the first beta version on. Appendix B groups the open questions by whether they must be answered before beta. §14 points to the new conformance suite. Changed on 2026-11-29.
 - **Decided: chapters and `status`** (Appendix B). Chapters, when added, will refer to slices in one flat list, with each slice in exactly one chapter. `status` stays free text, and any value is allowed (§12.1). Decided on 2026-11-29.
-- **Changed: E5 is split** (§14). E5 keeps a slice that is neither kind or mixes both. A slice key with the wrong shape, such as `existing`, `meta` or `wireframe`, is now E9. Changed on 2026-11-29.
+- **Changed: E5 is split** (§14). E5 keeps a slice that is neither kind or mixes both. A value with the wrong shape, such as `existing`, `meta` or `wireframe`, is now E9. So is a section that isn't a list, which no code covered before. Changed on 2026-11-29.
 - **Added: error E10** (§3.1, §14) for a key the spec does not define. Such a key was already an error, without a code. Added on 2026-11-29.
 - **Changed: property maps take no extension keys** (§3.1). A key such as `x-color` in a property map is an error (E10), as the schema already checked. Changed on 2026-11-29.
 - **Migrating:** change `apiVersion` to `teml.org/v-alpha-003`, then:
