@@ -1,5 +1,5 @@
 # A part (§3.2): the root's slices continue here.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 slices:
   - AddUser:
       agg: UserAgg

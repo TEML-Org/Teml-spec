@@ -1,6 +1,6 @@
 # expect: E2 line 33
 # Two slices produce an event with the same name.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

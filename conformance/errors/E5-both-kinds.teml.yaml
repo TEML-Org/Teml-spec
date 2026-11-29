@@ -1,6 +1,6 @@
 # expect: E5 line 18
 # A slice has both events (change slice) and view (view slice).
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

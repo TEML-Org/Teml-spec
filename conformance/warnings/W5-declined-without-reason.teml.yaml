@@ -1,6 +1,6 @@
 # expect: W5 line 26
 # A Declined slice with no description.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

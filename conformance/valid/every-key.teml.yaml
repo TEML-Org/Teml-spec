@@ -1,6 +1,6 @@
 # expect: nothing
 # Uses every section and slice key once, so a processor that accepts it reads the whole language.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Library
   description: Members borrow books.

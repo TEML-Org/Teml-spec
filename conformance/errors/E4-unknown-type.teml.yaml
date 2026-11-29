@@ -1,6 +1,6 @@
 # expect: E4 line 15
 # A property's type is not a primitive or a named type.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

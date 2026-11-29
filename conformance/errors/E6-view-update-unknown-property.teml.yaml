@@ -1,6 +1,6 @@
 # expect: E6 line 26
 # A view update names a property the view does not have.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

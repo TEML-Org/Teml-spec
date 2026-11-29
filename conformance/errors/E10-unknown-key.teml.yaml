@@ -1,6 +1,6 @@
 # expect: E10 line 25
 # §3.1: a key the spec does not define, here a misspelt views, is an error.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 

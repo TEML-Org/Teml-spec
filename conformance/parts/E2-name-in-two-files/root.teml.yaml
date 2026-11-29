@@ -1,6 +1,6 @@
 # expect: E2 users.teml.yaml line 3
 # Names are unique across all of a model's files: the part defines UserView again.
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Users
 include:

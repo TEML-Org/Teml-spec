@@ -4,9 +4,9 @@ Thank you for helping with TEML. This repository holds the language: the spec in
 
 ## Keep the spec small
 
-TEML is in alpha, and the spec only gets features that a real model needs now. Every feature closes off future options and adds work for every tool that reads TEML. A feature left out can be added later without breaking any document, but a feature taken out breaks the documents that use it.
+TEML is in beta, and the spec only gets features that a real model needs now. Every feature closes off future options and adds work for every tool that reads TEML. A feature left out can be added later without breaking any document, but a feature taken out breaks the documents that use it.
 
-So a proposal starts from a concrete need: a model you are writing that TEML can't express, or can only express badly. "It might be useful" is not enough on its own. Some ideas have already been considered and set aside; they are listed in the spec's [Appendix B. Open questions](spec/teml-alpha-003.md#appendix-b-open-questions). That appendix groups them into questions to answer before beta, ideas that can be added later without breaking documents, and ideas that are not planned.
+So a proposal starts from a concrete need: a model you are writing that TEML can't express, or can only express badly. "It might be useful" is not enough on its own. Some ideas have already been considered and set aside; they are listed in the spec's [Appendix B. Open questions](spec/teml-beta-001.md#appendix-b-open-questions). That appendix groups them into questions to answer before beta (none are left), ideas that can be added later without breaking documents, and ideas that are not planned.
 
 These principles guide every decision:
 
@@ -46,9 +46,9 @@ Typos, unclear wording, broken links and mistakes in examples don't need a propo
 
 TEML goes through three stages: alpha, beta and stable. §15 of the spec defines them. This section explains what each stage means for a contribution.
 
-**Alpha (now).** Accepted changes amend the current version (`v-alpha-003`) in place, including breaking ones. Each is recorded in the "Changes from" list. A large rewrite starts a new alpha version in a new file, and earlier versions are kept in `spec/` for reference.
+**Alpha (until 2026-11-29).** Accepted changes amended the current version in place, including breaking ones, and each was recorded in the "Changes from" list. The alpha versions, up to `v-alpha-003`, are kept in `spec/` for reference.
 
-**Beta.** A published beta version doesn't change except for corrections: typos, unclear wording, broken links and examples that contradict the spec. A correction must not change which documents are valid or what they mean. Corrections are small fixes, so open a pull request directly.
+**Beta (now).** The current version is `v-beta-001`. A published beta version doesn't change except for corrections: typos, unclear wording, broken links and examples that contradict the spec. A correction must not change which documents are valid or what they mean. Corrections are small fixes, so open a pull request directly.
 
 Every other accepted change goes into the next beta version. The first change accepted after a release starts its file, `spec/teml-beta-00N.md`, as a copy of the current version. The same pull request starts the matching schema file.
 

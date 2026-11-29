@@ -1,11 +1,11 @@
-# yaml-language-server: $schema=../../schema/teml-alpha-003.schema.json
+# yaml-language-server: $schema=../../schema/teml-beta-001.schema.json
 #
 # The hotel example (../hotel.teml.yaml) split across files (spec §3.2).
 # This root file holds the header and what every chapter shares; each part
 # holds one chapter of the timeline. Merged, it is the same model as the
 # single file, and CI checks that it stays so.
 
-apiVersion: teml.org/v-alpha-003
+apiVersion: teml.org/v-beta-001
 metadata:
   name: Hotel
   description: >
